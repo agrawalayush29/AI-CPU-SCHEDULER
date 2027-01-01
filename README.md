@@ -1,126 +1,37 @@
-🧠 AI-Based CPU Scheduler
+# AI CPU Scheduler
 
-    An intelligent CPU scheduling system that uses Machine Learning (Imitation Learning) to learn and replicate optimal scheduling strategies in a simulated operating     system environment.
+A random forest that learns CPU scheduling by imitating shortest remaining time first (SRTF), tested in a simulated operating system.
 
-    This project bridges Operating Systems fundamentals with AI-driven decision making, demonstrating how learning-based approaches can be applied to classical OS problems.
- 
+## Results
 
-🚀 Project Overview
+Averages over 15 workloads the model had not seen, with 12 processes each:
 
-    Traditional CPU scheduling algorithms (FCFS, SJF, Round Robin, etc.) rely on predefined rules.
-    This project explores an AI-based approach to CPU scheduling, where a model learns scheduling decisions from expert behavior and applies them dynamically.
+| Scheduler | Average wait (ticks) | Average turnaround (ticks) |
+| --- | --- | --- |
+| SRTF (the teacher) | 16.21 | 23.35 |
+| **Learned model** | **16.93** | **24.07** |
+| Shortest job first | 20.13 | 27.27 |
+| Priority | 30.96 | 38.10 |
+| Round robin (quantum 2) | 34.16 | 41.29 |
 
-    The scheduler operates in a custom-built simulated CPU environment, modeling real OS concepts such as:
+The learned model's average wait is within 5% of SRTF. Like SRTF, it uses each process's remaining time, which a real operating system can only estimate.
 
-    Process arrival time
+## How it works
 
-    CPU burst time
+1. `cpu_env.py` simulates process arrivals, bursts, and priorities, and implements the classic policies.
+2. `train_imitation.py` records SRTF's choice at every tick across 500 workloads and trains a random forest to predict it.
+3. `run_learned_scheduler.py` runs the trained model as a scheduler.
+4. `app.py` serves the simulator through FastAPI with a small web page.
 
-    Scheduling decisions
+## Run it
 
-    Performance evaluation
+```bash
+pip install -r requirements.txt
+python train_imitation.py    # saves models/scheduler_imitation.pkl
+python benchmark.py          # reproduces the table above
+uvicorn app:app --reload     # http://localhost:8000
+```
 
+## Stack
 
-🎯 Key Objectives
-
-    Simulate CPU scheduling at the operating system level
-    
-    Train a machine learning model to imitate optimal scheduling behavior
-    
-    Compare learned scheduling decisions with traditional heuristics
-    
-    Analyze scheduling performance using standard OS metrics
-
-
-🧩 System Architecture
-
-    CPU Environment Simulation
-    
-    Models process queues, arrival times, and execution
-    
-    Acts as the environment for training and evaluation
-    
-    Expert Scheduler
-    
-    Provides optimal or near-optimal scheduling decisions
-    
-    Used as ground truth for imitation learning
-    
-    Learning-Based Scheduler
-    
-    Trained using imitation learning
-    
-    Learns to mimic expert scheduling behavior
-    
-    Evaluation Module
-    
-    Measures scheduler performance
-    
-    Compares learned behavior against expert decisions
-    
-
-🤖 Learning Approach
-
-    This project uses Imitation Learning, where:
-    
-    The model observes expert scheduling decisions
-    
-    Learns a policy that maps system state → scheduling action
-    
-    Applies the learned policy to unseen scheduling scenarios
-    
-    This avoids manual rule design and allows the scheduler to generalize across workloads.
-
-
-📊 Performance Evaluation
-
-    Scheduling performance is analyzed using standard operating system metrics such as:
-    
-    Waiting Time
-    
-    Turnaround Time
-    
-    Scheduling efficiency
-    
-    Decision consistency
-    
-    These metrics help evaluate how closely the learned scheduler matches expert behavior.
-    
-
-🛠️ Technologies Used
-
-    Python
-    
-    Operating Systems (CPU Scheduling)
-    
-    Machine Learning
-    
-    Imitation Learning
-    
-    Simulation-Based Modeling
-    
-    NumPy
-    
-    Matplotlib (for analysis and visualization)
-    
-
-📌 Key Learnings
-
-    Practical understanding of CPU scheduling internals
-    
-    Applying machine learning to system-level problems
-    
-    Designing and evaluating simulation environments
-    
-    Bridging core CS concepts with AI
-
-
-🔮 Future Improvements
-
-    Extend to reinforcement learning–based scheduling
-    
-    Compare performance with classical schedulers (FCFS, SJF, RR)
-    
-    Add real-time visualization of scheduling decisions
-    
-    Support multi-core CPU simulation
+Python, scikit-learn, pandas, NumPy, and FastAPI.
